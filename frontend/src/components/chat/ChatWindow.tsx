@@ -4,11 +4,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Send, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
-import api from "@/lib/api";
 
 interface Message {
   id: string;
-  conversation_id: string;
   sender_id: string;
   content: string;
   created_at: string;
@@ -24,41 +22,26 @@ interface ChatWindowProps {
 const ChatWindow = ({ conversationId, otherUserName, taskTitle, onBack }: ChatWindowProps) => {
   const { user } = useAuth();
   const [newMessage, setNewMessage] = useState("");
-  const [sending, setSending] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Scroll to bottom whenever messages change
+  // Scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const handleSend = async () => {
-    if (!newMessage.trim() || !user || sending) return;
+  const handleSend = () => {
+    if (!newMessage.trim() || !user) return;
 
-    setSending(true);
+    const fakeMessage: Message = {
+      id: Date.now().toString(),
+      sender_id: user.id,
+      content: newMessage.trim(),
+      created_at: new Date().toISOString(),
+    };
 
-    try {
-      // Backend mein abhi chat endpoint nahi bana hai
-      // Future mein yahan real API call hoga
-      // await api.post(`/conversations/${conversationId}/messages`, { content: newMessage.trim() });
-
-      // Abhi ke liye local state mein add kar dete hain (demo purpose)
-      const fakeMessage: Message = {
-        id: Date.now().toString(),
-        conversation_id: conversationId,
-        sender_id: user.id,
-        content: newMessage.trim(),
-        created_at: new Date().toISOString(),
-      };
-
-      setMessages((prev) => [...prev, fakeMessage]);
-      setNewMessage("");
-    } catch (err) {
-      console.error("Failed to send message", err);
-    } finally {
-      setSending(false);
-    }
+    setMessages((prev) => [...prev, fakeMessage]);
+    setNewMessage("");
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -87,9 +70,9 @@ const ChatWindow = ({ conversationId, otherUserName, taskTitle, onBack }: ChatWi
       <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-background">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
-            <div className="text-muted-foreground/50 mb-2">💬</div>
-            <p className="text-sm text-muted-foreground">No messages yet</p>
-            <p className="text-xs text-muted-foreground mt-1">Send a message to start the conversation</p>
+            <div className="text-4xl mb-3">💬</div>
+            <p className="text-muted-foreground">No messages yet</p>
+            <p className="text-xs text-muted-foreground mt-1">Send the first message to start chatting</p>
           </div>
         ) : (
           messages.map((msg) => {
@@ -104,7 +87,7 @@ const ChatWindow = ({ conversationId, otherUserName, taskTitle, onBack }: ChatWi
                   }`}
                 >
                   <p className="text-sm whitespace-pre-wrap break-words">{msg.content}</p>
-                  <p className={`text-[10px] mt-1 ${isMe ? "text-primary-foreground/60" : "text-muted-foreground"}`}>
+                  <p className={`text-[10px] mt-1 opacity-70`}>
                     {format(new Date(msg.created_at), "h:mm a")}
                   </p>
                 </div>
@@ -115,7 +98,7 @@ const ChatWindow = ({ conversationId, otherUserName, taskTitle, onBack }: ChatWi
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Message Input */}
+      {/* Input */}
       <div className="border-t border-border p-3 shrink-0 bg-background">
         <div className="flex items-end gap-2">
           <textarea
@@ -129,7 +112,7 @@ const ChatWindow = ({ conversationId, otherUserName, taskTitle, onBack }: ChatWi
           <Button
             size="icon"
             className="bg-gradient-hero hover:opacity-90 shrink-0 rounded-xl"
-            disabled={!newMessage.trim() || sending}
+            disabled={!newMessage.trim()}
             onClick={handleSend}
           >
             <Send className="h-4 w-4" />

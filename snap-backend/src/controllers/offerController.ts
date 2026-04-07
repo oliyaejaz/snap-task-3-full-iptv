@@ -2,6 +2,7 @@
 import type { Response } from 'express';
 import Offer from '../models/Offer';
 import Task from '../models/Task';
+import Conversation from '../models/Conversation';   // ← Yeh line add ki
 import type { AuthRequest } from '../middleware/authMiddleware';
 
 export const createOffer = async (req: AuthRequest, res: Response): Promise<void> => {
@@ -98,11 +99,11 @@ export const updateOfferStatus = async (req: AuthRequest, res: Response): Promis
     }
 
     if (!['accepted', 'rejected'].includes(status)) {
-      res.status(400).json({ message: "Invalid status. Must be 'accepted' or 'rejected'" });
+      res.status(400).json({ message: "Invalid status" });
       return;
     }
 
-    const offer = await Offer.findById(offerId).populate('taskId');
+    const offer = await Offer.findById(offerId).populate('taskId').populate('helperId');
     if (!offer) {
       res.status(404).json({ message: "Offer not found" });
       return;
@@ -116,6 +117,25 @@ export const updateOfferStatus = async (req: AuthRequest, res: Response): Promis
 
     offer.status = status;
     await offer.save();
+
+    // 🔥 Offer accept hone pe Conversation create karo
+    if (status === "accepted") {
+      let conversation = await Conversation.findOne({
+        taskId: task._id,
+        posterId: userId,
+        helperId: offer.helperId
+      });
+
+      if (!conversation) {
+        conversation = new Conversation({
+          taskId: task._id,
+          posterId: userId,
+          helperId: offer.helperId
+        });
+        await conversation.save();
+        console.log(`✅ New conversation created for task ${task._id}`);
+      }
+    }
 
     res.json({ 
       message: `Offer ${status} successfully`, 
