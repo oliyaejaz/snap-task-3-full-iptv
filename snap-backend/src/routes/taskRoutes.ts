@@ -4,9 +4,9 @@ import {
   createTask, 
   getAllTasks, 
   getMyTasks, 
-  deleteTask      // ← Yeh import karna zaroori hai
+  deleteTask,
+  completeTask    // ← add karo
 } from '../controllers/taskController';
-
 import authMiddleware from '../middleware/authMiddleware';
 
 const router = express.Router();
@@ -14,8 +14,7 @@ const router = express.Router();
 router.post('/', authMiddleware, createTask);
 router.get('/', getAllTasks);
 router.get('/my-tasks', authMiddleware, getMyTasks);
-
-// Delete task route
-router.delete('/:taskId', authMiddleware, deleteTask);   // ← Ab sahi hai
+router.delete('/:taskId', authMiddleware, deleteTask);
+router.put('/:taskId/complete', authMiddleware, completeTask);  // ← add karo
 
 export default router;

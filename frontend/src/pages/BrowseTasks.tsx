@@ -7,14 +7,27 @@ import TaskCard from "@/components/TaskCard";
 import OfferDialog from "@/components/OfferDialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Search } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Search, Filter } from "lucide-react";
 import api from "@/lib/api";
 
 const BrowseTasks = () => {
   const [search, setSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
 
-  // Backend se tasks fetch kar rahe hain
+  // Sirf aapke desired categories
+  const categories = [
+    "All",
+    "Shopping",
+    "Groceries",
+    "Fruits and Vegetables",
+    "Food Delivery",
+    "Documents Delivery",
+    "Others"
+  ];
+
+  // Fetch Tasks
   const { data: tasks = [], isLoading, error } = useQuery({
     queryKey: ["tasks"],
     queryFn: async () => {
@@ -23,12 +36,17 @@ const BrowseTasks = () => {
     },
   });
 
-  // Search filter
-  const filteredTasks = tasks.filter((task: any) =>
-    task.title.toLowerCase().includes(search.toLowerCase()) ||
-    task.description.toLowerCase().includes(search.toLowerCase()) ||
-    (task.location && task.location.toLowerCase().includes(search.toLowerCase()))
-  );
+  // Filter Tasks (Search + Category)
+  const filteredTasks = tasks.filter((task: any) => {
+    const matchesSearch = 
+      task.title?.toLowerCase().includes(search.toLowerCase()) ||
+      task.description?.toLowerCase().includes(search.toLowerCase()) ||
+      (task.location && task.location.toLowerCase().includes(search.toLowerCase()));
+
+    const matchesCategory = selectedCategory === "All" || task.category === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
 
   if (error) {
     return (
@@ -57,9 +75,10 @@ const BrowseTasks = () => {
             </p>
           </div>
 
-          {/* Search Bar */}
-          <div className="mb-8">
-            <div className="relative max-w-md">
+          {/* Search + Category Filter */}
+          <div className="flex flex-col md:flex-row gap-4 mb-8">
+            {/* Search Bar */}
+            <div className="relative flex-1 max-w-md">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search tasks by title, description or location..."
@@ -68,6 +87,28 @@ const BrowseTasks = () => {
                 className="pl-10"
               />
             </div>
+
+            {/* Category Filter */}
+            <div className="flex items-center gap-2">
+              <Filter className="h-4 w-4 text-muted-foreground" />
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="bg-background border border-input rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              >
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Task Count */}
+          <div className="mb-4 text-sm text-muted-foreground">
+            {filteredTasks.length} tasks found
+            {selectedCategory !== "All" && <span> in <strong>{selectedCategory}</strong></span>}
           </div>
 
           {/* Task List */}
@@ -93,7 +134,7 @@ const BrowseTasks = () => {
                 No tasks found matching your search.
               </p>
               <p className="text-sm text-muted-foreground mt-2">
-                Try changing your search term or check back later.
+                Try changing your search term or filter.
               </p>
             </div>
           )}

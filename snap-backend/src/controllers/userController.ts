@@ -21,6 +21,11 @@ export const getCurrentUser = async (req: AuthRequest, res: Response): Promise<v
       id: user._id,
       name: user.name,
       email: user.email,
+      role: user.role,           // ← yeh add karo
+      isSuspended: user.isSuspended, // ← yeh bhi
+      averageRating: user.averageRating,    // ← add karo
+      totalRatings: user.totalRatings,      // ← add karo
+      completedTasks: user.completedTasks,  // ← add karo
       createdAt: user.createdAt,
     });
   } catch (err: any) {

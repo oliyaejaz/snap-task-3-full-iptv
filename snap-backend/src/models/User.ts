@@ -4,6 +4,11 @@ export interface IUser extends Document {
   name: string;
   email: string;
   password: string;
+  role: 'user' | 'admin';
+  isSuspended: boolean;
+  averageRating: number;      // ← add karo
+  totalRatings: number;       // ← add karo
+  completedTasks: number;     // ← add karo
   createdAt: Date;
 }
 
@@ -11,6 +16,27 @@ const UserSchema: Schema = new Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
+  role: { 
+    type: String, 
+    enum: ['user', 'admin'], 
+    default: 'user'
+  },
+  isSuspended: { 
+    type: Boolean, 
+    default: false 
+  },
+  averageRating: { 
+    type: Number, 
+    default: 0                // ← naya user ka 0 hoga
+  },
+  totalRatings: { 
+    type: Number, 
+    default: 0 
+  },
+  completedTasks: { 
+    type: Number, 
+    default: 0 
+  },
   createdAt: { type: Date, default: Date.now },
 });
 

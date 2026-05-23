@@ -2,7 +2,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, Calendar, DollarSign, User } from "lucide-react";
+import { MapPin, Calendar, User } from "lucide-react";   // DollarSign hataya
 import { format } from "date-fns";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -31,13 +31,11 @@ const TaskCard = ({ task, onMakeOffer }: TaskCardProps) => {
 
   const taskId = task._id || task.id;
 
-  // Check if current user is the owner of the task
   const isOwner = 
     user?.id === task.postedBy || 
     (typeof task.postedBy === "object" && user?.id === task.postedBy?._id) ||
     false;
 
-  // Get postedBy name safely
   const postedByName = 
     typeof task.postedBy === "object" && task.postedBy?.name 
       ? task.postedBy.name 
@@ -89,8 +87,9 @@ const TaskCard = ({ task, onMakeOffer }: TaskCardProps) => {
           </div>
 
           <div className="flex sm:flex-col items-center sm:items-end gap-3">
+            {/* Updated to Pakistani Rupees */}
             <div className="flex items-center gap-1 text-lg font-bold text-foreground">
-              <DollarSign className="h-4 w-4 text-primary" />
+              <span className="text-primary font-medium">Rs.</span>
               {Number(task.budget).toFixed(0)}
             </div>
 

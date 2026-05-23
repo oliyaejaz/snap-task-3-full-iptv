@@ -20,8 +20,8 @@ interface RatingDialogProps {
   onOpenChange: (open: boolean) => void;
   taskId: string;
   taskTitle: string;
-  raterId: string;
-  ratedUserId: string;
+  offerId: string;
+  helperName?: string;
 }
 
 const RatingDialog = ({
@@ -29,8 +29,8 @@ const RatingDialog = ({
   onOpenChange,
   taskId,
   taskTitle,
-  raterId,
-  ratedUserId,
+  offerId,
+  helperName,
 }: RatingDialogProps) => {
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
@@ -41,29 +41,52 @@ const RatingDialog = ({
 
   const handleSubmit = async () => {
     if (rating === 0) {
-      toast({ title: "Please select a rating", variant: "destructive" });
+      toast({ 
+        title: "Please select a rating", 
+        variant: "destructive" 
+      });
+      return;
+    }
+
+    if (!offerId) {
+      toast({ 
+        title: "Error", 
+        description: "Offer ID is missing.", 
+        variant: "destructive" 
+      });
       return;
     }
 
     setSubmitting(true);
 
-    try {
-      // Backend mein abhi ratings endpoint nahi bana, isliye placeholder
-      // Future mein: await api.post("/ratings", { taskId, rating, review, ratedUserId });
+       try {
+      console.log("🔍 Sending request with offerId:", offerId);
+
+      // ✅ Final Correct Path
+      const res = await api.post(`/offers/${offerId}/complete`, {
+        rating,
+        review: review.trim() || undefined,
+      });
+
+      console.log("✅ Success Response:", res.data);
 
       toast({
-        title: "Rating submitted successfully!",
+        title: "✅ Rating Submitted Successfully!",
         description: "Thank you for your feedback.",
       });
 
+      // ... rest same
+
       queryClient.invalidateQueries({ queryKey: ["my-tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["received-offers"] });
+
       onOpenChange(false);
 
-      // Reset form
       setRating(0);
       setHoveredRating(0);
       setReview("");
     } catch (err: any) {
+      console.error("❌ Rating Error:", err);
       toast({
         title: "Error",
         description: err.response?.data?.message || "Failed to submit rating",
@@ -80,27 +103,27 @@ const RatingDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display">Rate this Task</DialogTitle>
+          <DialogTitle>Rate this Helper</DialogTitle>
           <DialogDescription>
-            How was your experience with "<span className="font-medium">{taskTitle}</span>"?
+            How was your experience with <span className="font-medium">"{taskTitle}"</span>?
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-2">
-          {/* Star Rating */}
-          <div className="flex flex-col items-center gap-2">
+        <div className="space-y-6 py-4">
+          {helperName && <p className="text-sm">Helper: <strong>{helperName}</strong></p>}
+
+          <div className="flex flex-col items-center gap-3">
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   key={star}
                   type="button"
-                  className="p-1 transition-transform hover:scale-110"
                   onMouseEnter={() => setHoveredRating(star)}
                   onMouseLeave={() => setHoveredRating(0)}
                   onClick={() => setRating(star)}
                 >
                   <Star
-                    className={`h-8 w-8 transition-colors ${
+                    className={`h-11 w-11 transition-all ${
                       star <= displayRating
                         ? "fill-yellow-400 text-yellow-400"
                         : "text-muted-foreground/30"
@@ -109,22 +132,13 @@ const RatingDialog = ({
                 </button>
               ))}
             </div>
-            <p className="text-sm text-muted-foreground">
-              {displayRating === 1 && "Poor"}
-              {displayRating === 2 && "Fair"}
-              {displayRating === 3 && "Good"}
-              {displayRating === 4 && "Very Good"}
-              {displayRating === 5 && "Excellent"}
-              {displayRating === 0 && "Select a rating"}
-            </p>
           </div>
 
-          {/* Review */}
           <Textarea
-            placeholder="Write an optional review..."
+            placeholder="Write your review (optional)..."
             value={review}
             onChange={(e) => setReview(e.target.value)}
-            rows={3}
+            rows={4}
           />
         </div>
 
@@ -133,9 +147,9 @@ const RatingDialog = ({
             Cancel
           </Button>
           <Button
-            className="bg-gradient-hero hover:opacity-90 transition-opacity"
             onClick={handleSubmit}
             disabled={submitting || rating === 0}
+            className="bg-gradient-hero"
           >
             {submitting ? "Submitting..." : "Submit Rating"}
           </Button>

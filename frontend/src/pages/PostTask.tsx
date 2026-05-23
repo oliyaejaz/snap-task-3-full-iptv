@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
-import { ArrowLeft, DollarSign, MapPin, Calendar, FileText } from "lucide-react";
+import { ArrowLeft, MapPin, Calendar, FileText } from "lucide-react";
 import api from "@/lib/api";
 
 const PostTask = () => {
@@ -20,11 +20,11 @@ const PostTask = () => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [budget, setBudget] = useState("");
+  const [category, setCategory] = useState("");        // ← Naya state
   const [location, setLocation] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Agar user logged in nahi hai toh login page pe bhej do
   if (!loading && !user) {
     navigate("/auth");
     return null;
@@ -33,7 +33,7 @@ const PostTask = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!title.trim() || !description.trim() || !budget) {
+    if (!title.trim() || !description.trim() || !budget || !category) {
       toast({
         title: "Missing fields",
         description: "Please fill in all required fields.",
@@ -59,6 +59,7 @@ const PostTask = () => {
         title: title.trim(),
         description: description.trim(),
         budget: budgetNum,
+        category: category,                    // ← Category bhej rahe hain
         location: location.trim() || null,
         due_date: dueDate ? new Date(dueDate).toISOString() : null,
       });
@@ -68,7 +69,7 @@ const PostTask = () => {
         description: "Your task is now visible to helpers.",
       });
 
-      navigate("/browse");   // Browse page pe redirect
+      navigate("/browse");
     } catch (err: any) {
       const message = err.response?.data?.message || "Failed to post task";
       toast({
@@ -118,6 +119,28 @@ const PostTask = () => {
                 />
               </div>
 
+              {/* Category - Added */}
+              <div className="space-y-2">
+                <Label htmlFor="category">
+                  Category <span className="text-destructive">*</span>
+                </Label>
+                <select
+                  id="category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full border border-input bg-background rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary"
+                  required
+                >
+                  <option value="">Select Category</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Groceries">Groceries</option>
+                  <option value="Fruits and Vegetables">Fruits and Vegetables</option>
+                  <option value="Food Delivery">Food Delivery</option>
+                  <option value="Documents Delivery">Documents Delivery</option>
+                  <option value="Others">Others</option>
+                </select>
+              </div>
+
               {/* Description */}
               <div className="space-y-2">
                 <Label htmlFor="description">
@@ -137,18 +160,25 @@ const PostTask = () => {
               {/* Budget */}
               <div className="space-y-2">
                 <Label htmlFor="budget" className="flex items-center gap-1.5">
-                  <DollarSign className="h-4 w-4 text-primary" /> Budget <span className="text-destructive">*</span>
+                  Budget (Rs.) <span className="text-destructive">*</span>
                 </Label>
-                <Input
-                  id="budget"
-                  type="number"
-                  min="1"
-                  step="0.01"
-                  placeholder="50.00"
-                  value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
-                  required
-                />
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">
+                    Rs.
+                  </span>
+                  <Input
+                    id="budget"
+                    type="number"
+                    min="1"
+                    step="1"
+                    placeholder="5000"
+                    value={budget}
+                    onChange={(e) => setBudget(e.target.value)}
+                    className="pl-12"
+                    required
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">Enter amount in Pakistani Rupees</p>
               </div>
 
               {/* Location & Due date */}

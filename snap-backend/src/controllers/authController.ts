@@ -19,7 +19,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     await user.save();
 
     const token = jwt.sign(
-      { id: user._id },
+       { id: user._id, role: user.role },  // ← role add karo
       process.env.JWT_SECRET as string,
       { expiresIn: '7d' }
     );
@@ -30,6 +30,8 @@ export const register = async (req: Request, res: Response): Promise<void> => {
         id: user._id,
         name: user.name,
         email: user.email,
+       role: user.role,            // ← add karo
+       isSuspended: user.isSuspended,  // ← add karo
       },
     });
   } catch (err: any) {
@@ -55,7 +57,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     }
 
     const token = jwt.sign(
-      { id: user._id },
+       { id: user._id, role: user.role },  // ← role add karo
       process.env.JWT_SECRET as string,
       { expiresIn: '7d' }
     );
@@ -66,6 +68,8 @@ export const login = async (req: Request, res: Response): Promise<void> => {
         id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role,            // ← add karo
+       isSuspended: user.isSuspended,  // ← add karo
       },
     });
   } catch (err: any) {

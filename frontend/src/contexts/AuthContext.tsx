@@ -6,6 +6,11 @@ interface User {
   id: string;
   name: string;
   email: string;
+  role: 'user' | 'admin';  // ← yeh add karein
+  isSuspended: boolean;     // ← yeh bhi
+  averageRating: number;    // ← add karo
+  totalRatings: number;     // ← add karo
+  completedTasks: number;   // ← add karo
 }
 
 interface AuthContextType {
